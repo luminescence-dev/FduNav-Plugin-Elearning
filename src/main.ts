@@ -95,7 +95,9 @@ async function start(client: PluginClient) {
             throw new Error('这项作业已不再待交，请刷新列表')
         }
         await api.verify()
-        show('note', '请在宿主窗口确认。确认后正在提交，请留在本页等待回执。')
+        show('note', type === 'file'
+            ? '在文件选择框点击「上传并提交」后，请留在本页等待回执。'
+            : '请确认正文并留在本页等待回执。')
         uncertain = true
         stage = type === 'text' ? '提交文本' : '提交附件'
         const result = await api.submit(task, type, draft.value)
