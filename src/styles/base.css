@@ -1,0 +1,33 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:light dark;--bg:#f4f6fb;--card:white;--ink:#172741;--muted:#61718b;--line:#dfe5f0;--blue:#275ac8;--tint:#edf3ff;--end:#e0ebff;--red:#bb3943;--amber:#a45308}
+@media(prefers-color-scheme:dark){
+:root{--bg:#131721;--card:#1c2230;--ink:#eef3ff;--muted:#a7b5ce;--line:#323d52;--blue:#96baff;--tint:#233351;--end:#2a416c;--red:#ff959b;--amber:#ffbc75}}
+body{margin:auto;max-width:1220px;padding:clamp(14px,3vw,36px);font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}
+header,.row,.brand,h3,button,.date,i{display:flex;align-items:center;gap:9px}
+header,.row{flex-wrap:wrap}
+header{justify-content:space-between;gap:16px}
+svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+i,button.primary{background:#305fda;color:white;border-color:transparent;box-shadow:0 3px 8px #2259c422}
+i{width:46px;height:46px;border-radius:14px;justify-content:center;background:linear-gradient(135deg,#598aff,#284fc7)}
+i svg{width:29px;height:29px}
+h1{font-size:21px;line-height:1.3}
+.brand{gap:12px}
+.brand small{letter-spacing:.08em}
+#status,.brand small,#hint,#length,.date,#list span{font-size:12px;color:var(--muted)}
+#status{margin:12px 0 16px}
+#receipt:not(:empty),#note:not(:empty){padding:12px;border-radius:10px;background:var(--tint);margin:12px 0}
+main{display:grid;grid-template-columns:minmax(250px,31%) minmax(0,1fr);gap:18px;align-items:start}
+aside,section{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 5px 18px #10275306;min-width:0}
+aside{padding:16px}
+aside .row{margin:2px 4px 14px}
+h2,h3{font-size:16px}
+h3 svg,#course,#count{color:var(--blue)}
+#count,#course{background:var(--tint);font-size:12px;font-weight:600;border-radius:10px;padding:2px 9px}
+button,input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:0}
+button{cursor:pointer;font-weight:550;justify-content:center}
+button:disabled{opacity:.55;cursor:default}
+button:hover:enabled{background:var(--tint);color:var(--blue)}
+button.primary:hover:enabled{background:#234cbb;color:white}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}

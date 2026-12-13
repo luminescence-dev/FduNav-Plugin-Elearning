@@ -1,16 +1,9 @@
-import type {PluginClient} from '../FduNav-Desktop/src/plugin-sdk/index'
+import type {PluginClient, Task} from '../types'
+import {requestIdForPlugin} from '../utils/request'
 
-export interface Task {
-    courseId: string
-    assignmentId: string
-    course: string
-    title: string
-    description: string
-    due: number
-    text: boolean
-    file: boolean
-    extensions: string
-    locked: boolean
+export async function syncTodos(client: PluginClient) {
+    const result = await client.call('todos.syncElearning', true)
+    if (!result.ok) throw new Error(result.error)
 }
 
 function plain(value: unknown) {
@@ -43,5 +36,10 @@ export function service(client: PluginClient, owner: string) {
         }).sort((a, b) => a.due - b.due)
     }
 
-    return {list, check, verify}
+    function submit({courseId, assignmentId}: Task, type: 'text' | 'file', text: string) {
+        const ids = {courseId, assignmentId, requestId: requestIdForPlugin()}
+        return client.elearning.submit(type === 'text' ? {...ids, type, text} : {...ids, type})
+    }
+
+    return {list, check, verify, submit}
 }

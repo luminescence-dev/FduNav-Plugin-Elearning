@@ -3,8 +3,8 @@ import {join, relative} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {crc32, deflateRawSync} from 'node:zlib'
 
-const root = fileURLToPath(new URL('./dist/', import.meta.url))
-const destination = fileURLToPath(new URL('./package.zip', import.meta.url))
+const root = fileURLToPath(new URL('../dist/', import.meta.url))
+const destination = fileURLToPath(new URL('../package.zip', import.meta.url))
 const files = []
 async function collect(path) {
     for (const entry of await readdir(path, {withFileTypes: true})) {

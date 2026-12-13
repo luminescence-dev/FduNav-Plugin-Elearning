@@ -1,19 +1,15 @@
-import type {PluginClient} from '../FduNav-Desktop/src/plugin-sdk/index'
-import type {AssignmentFile} from '../FduNav-Desktop/src/shared/plugin-access'
 import type {PDFDocumentProxy, RenderTask} from 'pdfjs-dist'
-import type {Task} from './data'
-
-function element<T extends HTMLElement = HTMLElement>(selector: string) {
-    const node = document.querySelector<T>(selector)
-    if (!node) throw new Error('预览控件缺失')
-    return node
-}
+import type {PluginClient, Task, AssignmentFile} from '../types'
+import {element} from '../utils/dom'
+import {requestIdForPlugin} from '../utils/request'
+import {attachmentService} from '../api/attachments'
 
 function reason(error: unknown) {
     return error instanceof Error ? error.message : '读取失败，请打开作业原页'
 }
 
-export function attachmentPanel(client: PluginClient, makeId: () => string) {
+export function attachmentPanel(client: PluginClient) {
+    const api = attachmentService(client)
     const list = element('#resources')
     const viewer = element<HTMLDialogElement>('#viewer')
     const area = element('#previewArea')
@@ -32,13 +28,9 @@ export function attachmentPanel(client: PluginClient, makeId: () => string) {
     let page = 1
     let zoom = 1
 
-    function cancel(id: string) {
-        if (id) void client.net.abort(id).catch(() => undefined)
-    }
-
     function clear() {
         revision++
-        cancel(reading)
+        api.cancel(reading)
         reading = ''
         render?.cancel()
         render = undefined
@@ -122,7 +114,7 @@ export function attachmentPanel(client: PluginClient, makeId: () => string) {
 
     async function open(item: Task, file: AssignmentFile) {
         clear()
-        const requestId = makeId()
+        const requestId = requestIdForPlugin()
         reading = requestId
         element('#filename').textContent = file.name
         element('#pages').hidden = true
@@ -130,9 +122,7 @@ export function attachmentPanel(client: PluginClient, makeId: () => string) {
         viewer.showModal()
         area.scrollTo(0, 0)
         try {
-            const {bytes, type} = await client.elearning.readAttachment({
-                courseId: item.courseId, assignmentId: item.assignmentId, fileId: file.id, requestId
-            })
+            const {bytes, type} = await api.read(item, file.id, requestId)
             if (reading !== requestId) return
             element('#filename').textContent = file.name + ' · ' + (bytes.length / 1048576).toFixed(2) + ' MiB'
             if (type === 'application/pdf') {
@@ -181,14 +171,13 @@ export function attachmentPanel(client: PluginClient, makeId: () => string) {
     original.onclick = () => {
         if (!task) return
         const current = task
-        void client.elearning.openAssignment({courseId: task.courseId, assignmentId: task.assignmentId,
-            requestId: makeId()}).catch(error => {
+        void api.openOriginal(task).catch(error => {
             if (current === task) list.textContent = reason(error)
         })
     }
 
     function select(item?: Task) {
-        cancel(listing)
+        api.cancel(listing)
         listing = ''
         if (viewer.open && (task?.courseId !== item?.courseId || task?.assignmentId !== item?.assignmentId)) {
             viewer.close()
@@ -200,10 +189,10 @@ export function attachmentPanel(client: PluginClient, makeId: () => string) {
             list.textContent = '作业尚未开放'
             return
         }
-        const requestId = makeId()
+        const requestId = requestIdForPlugin()
         listing = requestId
         list.textContent = '正在查找题目附件…'
-        void client.elearning.attachments({requestId, courseId: item.courseId, assignmentId: item.assignmentId})
+        void api.list(item, requestId)
             .then(files => {
                 if (listing !== requestId) return
                 list.textContent = files.length ? '' : '未发现可识别的附件链接'
