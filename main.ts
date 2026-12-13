@@ -1,4 +1,5 @@
 import {connectPlugin, type PluginClient} from '../FduNav-Desktop/src/plugin-sdk/index'
+import {attachmentPanel} from './preview'
 import {service, type Task} from './data'
 
 function el(id: string) {
@@ -26,6 +27,13 @@ function deadline(task: Task) {
     })
 }
 
+function markDeadline(node: HTMLElement, task: Task) {
+    const remaining = task.due - Date.now()
+    node.textContent = deadline(task)
+    node.classList.toggle('late', remaining < 0)
+    node.classList.toggle('soon', remaining >= 0 && remaining <= 86400000)
+}
+
 function key(task: Task) {
     return task.courseId + '/' + task.assignmentId
 }
@@ -39,16 +47,27 @@ function inputs() {
 
 async function start(client: PluginClient) {
     const {search, draft} = inputs()
+    const attachments = attachmentPanel(client, requestIdForPlugin)
     const drafts = new Map<string, string>()
     let owner = ''
     let items: Task[] = []
     let selected: Task | undefined
     let busy = false
+    let deferredRefresh = false
+    let refreshTimer: number | undefined
+
+    function scheduleRefresh() {
+        window.clearTimeout(refreshTimer)
+        refreshTimer = window.setTimeout(() => {
+            if (busy) deferredRefresh = true
+            else void run(() => refresh(false), true)
+        }, 350)
+    }
     let uncertain = false
     let stage = ''
 
     function controls() {
-        document.querySelectorAll('button').forEach(button => {
+        document.querySelectorAll<HTMLButtonElement>('header button, #list button, .submission button').forEach(button => {
             button.disabled = busy
         })
         search.disabled = busy
@@ -60,6 +79,7 @@ async function start(client: PluginClient) {
 
     function select(task?: Task) {
         selected = task
+        attachments.select(task)
         el('detail').hidden = !task
         el('empty').hidden = !!task
         show('note', '')
@@ -67,15 +87,16 @@ async function start(client: PluginClient) {
         if (!task) return
         show('course', task.course)
         show('title', task.title)
-        show('due', deadline(task))
-        el('due').classList.toggle('late', task.due < Date.now())
-        show('description', task.description || '暂无文字要求，请在 eLearning 原页面核对附件和说明。')
+        markDeadline(el('due'), task)
+        show('description', task.description || '暂无文字说明，请查看题目附件或作业原页。')
         const text = task.text && !task.locked
         const file = task.file && !task.locked
         for (const id of ['text', 'editor']) el(id).hidden = !text
         el('file').hidden = !file
         let hint = task.locked ? '作业已锁定，请在 eLearning 查看开放时间。' : '此类型需在 eLearning 原页面提交。'
-        if (text || file) hint = '由宿主弹窗确认后提交。' + (file ? '单个附件，最大 50 MiB。' + task.extensions : '')
+        if (text || file) hint = file ? '单个非空文件，大小以 eLearning 限制为准。' : '支持 1000 字符以内的纯文本。'
+        if (file && task.extensions) hint += '支持格式：' + task.extensions + '。'
+        if (text || file) hint += '提交前会弹窗确认。'
         show('hint', hint)
     }
 
@@ -84,7 +105,7 @@ async function start(client: PluginClient) {
         const visible = items.filter(task => (task.course + ' ' + task.title).toLowerCase().includes(query))
         const current = preferred && visible.find(task => key(task) === key(preferred))
         if (!current || current !== selected) select(current ?? visible[0])
-        show('count', String(items.length))
+        show('count', String(visible.length))
         show('empty', query ? '没有匹配的作业' : '当前列表没有待交作业')
         const list = el('list')
         list.replaceChildren()
@@ -94,8 +115,7 @@ async function start(client: PluginClient) {
             const course = document.createElement('span')
             course.textContent = task.course
             const due = document.createElement('span')
-            due.textContent = deadline(task)
-            due.classList.toggle('late', task.due < Date.now())
+            markDeadline(due, task)
             button.append(course, task.title, due)
             button.onclick = () => { render(task) }
             list.append(button)
@@ -180,6 +200,10 @@ async function start(client: PluginClient) {
         } finally {
             busy = false
             controls()
+            if (deferredRefresh) {
+                deferredRefresh = false
+                scheduleRefresh()
+            }
         }
     }
 
@@ -200,6 +224,12 @@ async function start(client: PluginClient) {
         controls()
     }
     client.ready()
+    const unsubscribe = await client.on('todos.onChanged', scheduleRefresh)
+    window.addEventListener('pagehide', () => {
+        attachments.select()
+        unsubscribe()
+        window.clearTimeout(refreshTimer)
+    }, {once: true})
     await run(() => refresh(false), true)
 }
 

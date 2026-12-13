@@ -2,17 +2,30 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>作业助手</title><link rel="stylesheet" href="./style.css"></head>
 <body>
-<header><div><small>FduNav　/　eLearning</small><h1>作业助手</h1></div><div class="row">
-<button id="sync" title="在宿主登录 eLearning，并将新作业导入待办">同步到待办</button><button class="primary" id="refresh">刷新作业</button></div></header>
+<header><div class="brand"><i><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM3 8h4m-4 4h4m-4 4h4m3-4 2 2 4-5"/></svg></i><div><h1>作业助手</h1><small>eLearning</small></div></div><div class="row">
+<button id="sync" title="在宿主登录 eLearning，并将新作业导入待办"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 9l2 2 4-4m-6 9h6"/></svg>同步到待办</button><button class="primary" id="refresh"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 7M20 4v7h-7"/></svg>刷新作业</button></div></header>
 <div id="status" role="status">正在连接 FduNav…</div><div id="warning"></div><div id="receipt" role="status"></div>
 <main><aside><div class="row"><h2>待提交</h2><b id="count">—</b></div>
-<input id="search" type="search" placeholder="搜索课程或作业" aria-label="搜索课程或作业"><div id="list"></div></aside>
+<label class="search"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6"/></svg><input id="search" type="search" placeholder="搜索课程或作业" aria-label="搜索课程或作业"></label><div id="list"></div></aside>
 <section id="empty">请选择一项作业</section>
 <section hidden id="detail">
-<small id="course"></small><h2 id="title"></h2><div id="due"></div>
-<h3>作业要求</h3><article id="description"></article>
-<div class="submission"><h3>提交作业</h3><p id="hint"></p>
+<div class="hero"><div class="paper" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 6h14M5 10h9M5 15l3 3 6-5"/></svg></div><small id="course"></small><h2 id="title"></h2><div class="date"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2"/></svg><span id="due"></span></div></div>
+<div class="requirements"><h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM9 11h6m-6 4h4"/></svg>作业要求</h3><article id="description"></article></div>
+<div class="attachments">
+<div class="file-heading"><h3>题目附件</h3><button id="original">打开作业原页 ↗</button></div>
+<div id="resources" aria-live="polite"></div></div>
+<dialog id="viewer" aria-labelledby="filename">
+<div class="file-heading"><strong id="filename"></strong><button id="closeViewer" aria-label="关闭预览">关闭 ×</button></div>
+<div class="tools">
+<div id="pages"><button id="prev" aria-label="上一页">‹</button>
+<input id="page" type="number" min="1" aria-label="页码"><span id="total"></span><button id="next" aria-label="下一页">›</button></div>
+<button id="smaller" aria-label="缩小">−</button><span id="scale"></span><button id="larger" aria-label="放大">＋</button>
+<button id="fit">适宽</button><button id="expand">铺满</button>
+</div>
+<div id="previewArea"><p id="viewerMessage" role="status"></p><canvas hidden></canvas><img hidden alt="题目附件"></div>
+</dialog>
+<div class="submission"><h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 21 3l-7 18-3-8-8-2Zm8 2L21 3"/></svg>提交作业</h3><p id="hint"></p>
 <div id="editor"><textarea id="draft" maxlength="1000" rows="6" placeholder="输入纯文本正文，离开插件后草稿将清空" aria-label="作业正文"></textarea><small id="length"></small></div>
-<div class="row"><button class="primary" id="text">提交正文</button><button id="file" class="primary">选择文件并提交</button></div>
+<div class="row"><button class="primary" id="text">提交正文</button><button id="file" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>选择文件并提交</button></div>
 <p id="note" role="status"></p></div></section></main>
 <script type="module" src="./main.ts"></script></body></html>
