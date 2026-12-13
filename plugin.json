@@ -1,0 +1,11 @@
+{
+  "apiVersion": 1,
+  "id": "com.github.narcissus.elearning",
+  "name": "作业助手",
+  "version": "1.0.3",
+  "description": "查看 eLearning 待交作业，确认后提交文本或附件。",
+  "permissions": ["todos"],
+  "hostPermissions": ["https://elearning.fudan.edu.cn"],
+  "accessPermissions": ["net", "fudan-uis", "elearning-submit"],
+  "pages": [{"id":"assignments","title":"作业助手","entry":"index.html","icon":"book"}]
+}

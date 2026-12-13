@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>作业助手</title><link rel="stylesheet" href="./style.css"></head>
+<body>
+<header><div><small>FduNav　/　eLearning</small><h1>作业助手</h1></div><div class="row">
+<button id="sync" title="在宿主登录 eLearning，并将新作业导入待办">同步到待办</button><button class="primary" id="refresh">刷新作业</button></div></header>
+<div id="status" role="status">正在连接 FduNav…</div><div id="warning"></div><div id="receipt" role="status"></div>
+<main><aside><div class="row"><h2>待提交</h2><b id="count">—</b></div>
+<input id="search" type="search" placeholder="搜索课程或作业" aria-label="搜索课程或作业"><div id="list"></div></aside>
+<section id="empty">请选择一项作业</section>
+<section hidden id="detail">
+<small id="course"></small><h2 id="title"></h2><div id="due"></div>
+<h3>作业要求</h3><article id="description"></article>
+<div class="submission"><h3>提交作业</h3><p id="hint"></p>
+<div id="editor"><textarea id="draft" maxlength="1000" rows="6" placeholder="输入纯文本正文，离开插件后草稿将清空" aria-label="作业正文"></textarea><small id="length"></small></div>
+<div class="row"><button class="primary" id="text">提交正文</button><button id="file" class="primary">选择文件并提交</button></div>
+<p id="note" role="status"></p></div></section></main>
+<script type="module" src="./main.ts"></script></body></html>
