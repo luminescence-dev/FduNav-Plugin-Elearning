@@ -15,6 +15,43 @@ function plain(value: unknown) {
     return template.content.textContent.trim().replace(/\n{3,}/g, '\n\n')
 }
 
+interface SubmissionState {
+    state: string
+    excused: boolean
+}
+
+interface Assignment extends SubmissionState, Omit<Task, 'due' | 'text' | 'file' | 'extensions'> {
+    dueAt: string | null
+    personalDue?: string | null
+    types: string[]
+    extensions: string[]
+}
+
+interface Receipt {
+    submittedAt: string
+    attempt: number
+}
+
+function pending({state, excused}: SubmissionState) {
+    return !excused && state === 'unsubmitted'
+}
+
+function toTask(row: Assignment): Task {
+    const {courseId, assignmentId, course, title, locked, types} = row
+    const dueAt = row.personalDue === undefined ? row.dueAt : row.personalDue
+    const time = dueAt ? Date.parse(dueAt) : NaN
+    return {
+        courseId, assignmentId, course, title, locked,
+        due: Number.isFinite(time) ? time : Infinity, description: plain(row.description),
+        text: types.includes('online_text_entry'), file: types.includes('online_upload'),
+        extensions: row.extensions.join('、')
+    }
+}
+
+function request(operation: string, params?: Record<string, string>) {
+    return {service: 'elearning', operation, params, requestId: requestIdForPlugin()}
+}
+
 export function service(client: PluginClient, owner: string) {
     async function verify() {
         const state = await client.auth.getStatus('fudan-uis')
@@ -23,22 +60,24 @@ export function service(client: PluginClient, owner: string) {
 
     async function check(courseId: string, assignmentId: string) {
         await verify()
-        return client.elearning.isPending(courseId, assignmentId)
+        const status = await client.net.request<SubmissionState>(request('submission', {courseId, assignmentId}))
+        await verify()
+        return pending(status)
     }
 
     async function list(): Promise<Task[]> {
         await verify()
-        const assignments = await client.elearning.pending()
+        const assignments = await client.net.request<Assignment[]>(request('assignments'))
         await verify()
-        return assignments.map(({dueAt, description, ...task}) => {
-            const time = dueAt ? Date.parse(dueAt) : NaN
-            return {...task, description: plain(description), due: Number.isFinite(time) ? time : Infinity}
-        }).sort((a, b) => a.due - b.due)
+        return assignments.filter(row => pending(row) && !row.types.includes('none'))
+            .map(toTask).sort((a, b) => a.due - b.due)
     }
 
-    function submit({courseId, assignmentId}: Task, type: 'text' | 'file', text: string) {
-        const ids = {courseId, assignmentId, requestId: requestIdForPlugin()}
-        return client.elearning.submit(type === 'text' ? {...ids, type, text} : {...ids, type})
+    async function submit({courseId, assignmentId}: Task, type: 'text' | 'file', text: string) {
+        await verify()
+        const ids = {courseId, assignmentId}
+        if (type === 'file') return client.transfer.upload<Receipt>(request('submitFiles', ids))
+        return client.net.request<Receipt | null>(request('submitText', {...ids, text}))
     }
 
     return {list, check, verify, submit}

@@ -1,5 +1,5 @@
 export type {PluginClient} from '../../FduNav-Desktop/src/plugin-sdk/index'
-export type {AssignmentFile} from '../../FduNav-Desktop/src/shared/plugin-access'
+export type {RemoteFile as AssignmentFile} from '../../FduNav-Desktop/src/shared/plugin-access'
 
 export interface Task {
     courseId: string
