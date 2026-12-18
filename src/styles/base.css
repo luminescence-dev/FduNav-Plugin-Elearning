@@ -1,8 +1,22 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-:root{color-scheme:light dark;--bg:#f4f6fb;--card:white;--ink:#172741;--muted:#61718b;--line:#dfe5f0;--blue:#275ac8;--tint:#edf3ff;--end:#e0ebff;--red:#bb3943;--amber:#a45308}
-@media(prefers-color-scheme:dark){
-:root{--bg:#131721;--card:#1c2230;--ink:#eef3ff;--muted:#a7b5ce;--line:#323d52;--blue:#96baff;--tint:#233351;--end:#2a416c;--red:#ff959b;--amber:#ffbc75}}
+:root {
+    color-scheme: light dark;
+    --bg: light-dark(#ebedf0, #242529);
+    --card: light-dark(#fff, #2c2d32);
+    --ink: light-dark(#212733, #e9eaee);
+    --muted: light-dark(#5c6169, #bcbec7);
+    --line: light-dark(#d6d9df, #50525b);
+    --blue: light-dark(#275ac8, #a5c5ff);
+    --tint: light-dark(#edf3ff, #293850);
+    --end: light-dark(#e0ebff, #304569);
+    --red: light-dark(#bb3943, #ff959b);
+    --amber: light-dark(#a45308, #ffbc75);
+    background: var(--bg);
+    color: var(--ink);
+    accent-color: var(--blue);
+}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
 body{margin:auto;max-width:1220px;padding:clamp(14px,3vw,36px);font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
 h1,h2,h3,p{margin:0}
 header,.row,.brand,h3,button,.date,i{display:flex;align-items:center;gap:9px}

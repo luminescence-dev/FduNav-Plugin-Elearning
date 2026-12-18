@@ -2,7 +2,7 @@
   "apiVersion": 1,
   "id": "com.github.narcissus.elearning",
   "name": "作业助手",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "查看 eLearning 待交作业和题目附件，确认后提交文本或附件。",
   "permissions": ["todos"],
   "hostPermissions": ["https://elearning.fudan.edu.cn"],
